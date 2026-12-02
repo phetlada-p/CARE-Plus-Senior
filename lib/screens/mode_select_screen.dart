@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -6,7 +7,6 @@ import '../widgets/care_app_bar.dart';
 // โหมดการใช้งานของแอป
 enum AppMode { elder, caregiver }
 
-// หน้าเลือกโหมด: ผู้สูงอายุ หรือ ผู้ดูแล
 class ModeSelectScreen extends StatelessWidget {
   const ModeSelectScreen({super.key});
 
@@ -20,40 +20,90 @@ class ModeSelectScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const CareAppBar(title: 'คุณคือใคร?'),
+      appBar: const CareAppBar(title: 'เลือกโหมดการใช้งาน'),
       body: SafeArea(
-        // แบบเดียวกับหน้าเริ่มต้น: การ์ดยืดเต็มจอ แต่ถ้าจอเตี้ยหรือตัวอักษรใหญ่ก็เลื่อนดูได้
         child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: IntrinsicHeight(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight,
+                ),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 480),
+                    constraints: const BoxConstraints(maxWidth: 520),
                     child: Padding(
                       padding: const EdgeInsets.all(24),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // ผู้สูงอายุได้การ์ดใหญ่เต็มพื้นที่ ผู้ดูแลได้ปุ่มเล็กด้านล่าง
-                          Expanded(
-                            child: _ModeCard(
-                              icon: Icons.elderly_rounded,
-                              title: 'ผู้สูงอายุ',
-                              color: AppColors.elder,
-                              lightColor: AppColors.elderLight,
-                              onTap: () => _onSelect(context, AppMode.elder),
+                          const SizedBox(height: 12),
+
+                          const Text(
+                            'ยินดีต้อนรับสู่ CARE+ Senior',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 25,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.textDark,
                             ),
                           ),
+
+                          const SizedBox(height: 10),
+
+                          const Text(
+                            'กรุณาเลือกโหมดที่ตรงกับการใช้งานของคุณ',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 17,
+                              color: AppColors.textMuted,
+                              height: 1.5,
+                            ),
+                          ),
+
+                          const SizedBox(height: 28),
+
+                          _ModeCard(
+                            icon: Icons.elderly_rounded,
+                            title: 'ผู้สูงอายุ',
+                            description:
+                                'ตรวจสอบสุขภาพ การใช้ยา และกิจกรรมประจำวัน',
+                            color: AppColors.elder,
+                            lightColor: AppColors.elderLight,
+                            onTap: () => _onSelect(context, AppMode.elder),
+                          ),
+
                           const SizedBox(height: 20),
+
                           _ModeCard(
                             icon: Icons.volunteer_activism_rounded,
                             title: 'ผู้ดูแล',
+                            description:
+                                'ติดตามข้อมูลสุขภาพและช่วยดูแลคนที่คุณรัก',
                             color: AppColors.caregiver,
                             lightColor: AppColors.caregiverLight,
-                            compact: true,
                             onTap: () => _onSelect(context, AppMode.caregiver),
+                          ),
+
+                          const SizedBox(height: 28),
+
+                          const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.favorite_rounded,
+                                color: AppColors.health,
+                                size: 18,
+                              ),
+                              SizedBox(width: 8),
+                              Text(
+                                'ดูแลด้วยความใส่ใจในทุกวัน',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: AppColors.textMuted,
+                                ),
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -61,87 +111,33 @@ class ModeSelectScreen extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
   }
 }
 
-// การ์ดตัวเลือกโหมด กดได้ทั้งการ์ด
-// ปกติ: ไอคอนใหญ่อยู่บน ชื่อโหมดอยู่ล่าง / compact: แถวเล็ก ไอคอนซ้าย ชื่อขวา
 class _ModeCard extends StatelessWidget {
   final IconData icon;
   final String title;
+  final String description;
   final Color color;
   final Color lightColor;
   final VoidCallback onTap;
-  final bool compact;
 
   const _ModeCard({
     required this.icon,
     required this.title,
+    required this.description,
     required this.color,
     required this.lightColor,
     required this.onTap,
-    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final content = compact
-        ? Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: lightColor,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, size: 28, color: color),
-              ),
-              const SizedBox(width: 12),
-              // Flexible: ถ้าตั้งตัวอักษรใหญ่ ข้อความจะขึ้นบรรทัดใหม่แทนการล้นจอ
-              Flexible(
-                child: Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.textDark,
-                  ),
-                ),
-              ),
-            ],
-          )
-        : Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 180,
-                height: 180,
-                decoration: BoxDecoration(
-                  color: lightColor,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(icon, size: 120, color: color),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textDark,
-                ),
-              ),
-            ],
-          );
-
     return Material(
       color: Colors.white,
       borderRadius: BorderRadius.circular(24),
@@ -149,12 +145,68 @@ class _ModeCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         onTap: onTap,
         child: Container(
-          padding: EdgeInsets.all(compact ? 12 : 20),
+          padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.border, width: 1.5),
+            border: Border.all(
+              color: AppColors.border,
+              width: 1.3,
+            ),
           ),
-          child: content,
+          child: Row(
+            children: [
+              Container(
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(
+                  color: lightColor,
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: Icon(
+                  icon,
+                  size: 52,
+                  color: color,
+                ),
+              ),
+
+              const SizedBox(width: 18),
+
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Text(
+                      description,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        height: 1.5,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(width: 8),
+
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: color,
+                size: 20,
+              ),
+            ],
+          ),
         ),
       ),
     );

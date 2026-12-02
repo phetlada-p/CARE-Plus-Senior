@@ -1,55 +1,198 @@
-import 'package:flutter/material.dart';
 
+import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-// หน้าเริ่มต้น: แสดงโลโก้ ชื่อแอป และปุ่มเริ่มต้นใช้งาน
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background,
       body: SafeArea(
-        // LayoutBuilder + SingleChildScrollView: จอเล็กหรือตั้งตัวอักษรใหญ่ ก็เลื่อนดูได้ ไม่ล้นจอ
         child: LayoutBuilder(
-          builder: (context, constraints) => SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: constraints.maxHeight),
-              child: IntrinsicHeight(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: constraints.maxHeight,
+                ),
                 child: Center(
                   child: ConstrainedBox(
-                    // จำกัดความกว้าง เวลาเปิดบนจอใหญ่ (Chrome) จะได้ไม่ยืดเต็มจอ
                     constraints: const BoxConstraints(maxWidth: 480),
                     child: Padding(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 28,
+                        vertical: 24,
+                      ),
                       child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Spacer(),
-                          const _AppLogo(),
-                          const SizedBox(height: 28),
-                          const Text(
-                            'CARE+ Senior',
-                            style: TextStyle(
-                              fontSize: 40,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.medication,
+                          const SizedBox(height: 20),
+
+                          // Logo
+                          Container(
+                            width: 150,
+                            height: 150,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.12,
+                                  ),
+                                  blurRadius: 30,
+                                  offset: const Offset(0, 12),
+                                ),
+                              ],
                             ),
-                          ),
-                          const Spacer(),
-                          // ปุ่มสีเขียวเดิม กว้างพอดีกับข้อความ (ไม่ยืดเต็มจอ)
-                          Center(
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                minimumSize: const Size(220, 60),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 40,
+                            child: Center(
+                              child: Container(
+                                width: 112,
+                                height: 112,
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      Color(0xFF69A9C8),
+                                      AppColors.primary,
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.favorite_rounded,
+                                  color: Colors.white,
+                                  size: 62,
                                 ),
                               ),
-                              onPressed: () =>
-                                  Navigator.pushNamed(context, '/mode'),
-                              child: const Text('เริ่มต้นใช้งาน'),
                             ),
                           ),
+
+                          const SizedBox(height: 34),
+
+                          const Text(
+                            'CARE+ Senior',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 36,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.primaryDark,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          const Text(
+                            'ใส่ใจสุขภาพ ดูแลทุกวัน',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                            ),
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          const Text(
+                            'แอปพลิเคชันช่วยดูแลสุขภาพผู้สูงอายุ\n'
+                            'พร้อมเชื่อมต่อการดูแลจากคนในครอบครัว',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 17,
+                              height: 1.7,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+
+                          const SizedBox(height: 38),
+
+                          // Feature highlights
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 18,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(
+                                color: AppColors.border,
+                              ),
+                            ),
+                            child: const Row(
+                              children: [
+                                Expanded(
+                                  child: _FeatureItem(
+                                    icon: Icons.favorite_outline_rounded,
+                                    label: 'สุขภาพ',
+                                  ),
+                                ),
+                                Expanded(
+                                  child: _FeatureItem(
+                                    icon: Icons.medication_outlined,
+                                    label: 'ยา',
+                                  ),
+                                ),
+                                Expanded(
+                                  child: _FeatureItem(
+                                    icon: Icons.calendar_month_rounded,
+                                    label: 'นัดหมาย',
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          const SizedBox(height: 38),
+
+                          // Start button
+                          SizedBox(
+                            width: double.infinity,
+                            height: 62,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                Navigator.pushNamed(context, '/mode');
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                              ),
+                              child: const Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    'เริ่มต้นใช้งาน',
+                                    style: TextStyle(
+                                      fontSize: 21,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  SizedBox(width: 12),
+                                  Icon(Icons.arrow_forward_rounded),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          const SizedBox(height: 18),
+
+                          const Text(
+                            'CARE+ Senior • ดูแลด้วยความใส่ใจ',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: AppColors.textMuted,
+                            ),
+                          ),
+
                           const SizedBox(height: 12),
                         ],
                       ),
@@ -57,39 +200,42 @@ class WelcomeScreen extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
   }
 }
 
-// โลโก้วงกลม ไอคอนหัวใจ
-class _AppLogo extends StatelessWidget {
-  const _AppLogo();
+class _FeatureItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+
+  const _FeatureItem({
+    required this.icon,
+    required this.label,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 130,
-      height: 130,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.elder, AppColors.elderDark],
+    return Column(
+      children: [
+        Icon(
+          icon,
+          size: 30,
+          color: AppColors.primary,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.elder.withValues(alpha: 0.25),
-            blurRadius: 24,
-            offset: const Offset(0, 10),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: AppColors.textDark,
           ),
-        ],
-      ),
-      child: const Icon(Icons.favorite_rounded, size: 68, color: Colors.white),
+        ),
+      ],
     );
   }
 }
