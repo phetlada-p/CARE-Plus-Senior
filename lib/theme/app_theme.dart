@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 // ==========================================
@@ -83,14 +82,8 @@ class AppTheme {
           fontWeight: FontWeight.w600,
           color: AppColors.textDark,
         ),
-        bodyLarge: TextStyle(
-          fontSize: 20,
-          color: AppColors.textDark,
-        ),
-        bodyMedium: TextStyle(
-          fontSize: 18,
-          color: AppColors.textMuted,
-        ),
+        bodyLarge: TextStyle(fontSize: 20, color: AppColors.textDark),
+        bodyMedium: TextStyle(fontSize: 18, color: AppColors.textMuted),
       ),
 
       cardTheme: CardThemeData(
@@ -99,10 +92,7 @@ class AppTheme {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(
-            color: AppColors.border,
-            width: 1,
-          ),
+          side: const BorderSide(color: AppColors.border, width: 1),
         ),
       ),
 
@@ -112,10 +102,7 @@ class AppTheme {
           foregroundColor: Colors.white,
           elevation: 0,
           minimumSize: const Size.fromHeight(60),
-          textStyle: const TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
+          textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
@@ -125,10 +112,7 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
-          textStyle: const TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-          ),
+          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
         ),
       ),
 
@@ -141,31 +125,22 @@ class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: AppColors.border,
-          ),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: AppColors.border,
-          ),
+          borderSide: const BorderSide(color: AppColors.border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
-            color: AppColors.primary,
-            width: 2,
-          ),
+          borderSide: const BorderSide(color: AppColors.primary, width: 2),
         ),
       ),
 
       dialogTheme: const DialogThemeData(
         backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(
-            Radius.circular(22),
-          ),
+          borderRadius: BorderRadius.all(Radius.circular(22)),
         ),
       ),
     );

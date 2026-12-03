@@ -1,6 +1,9 @@
-
 import 'package:flutter/material.dart';
+
 import '../theme/app_theme.dart';
+
+// สีแดงของเครื่องหมาย + ในชื่อแอป
+const Color _plusRed = Color(0xFFE53935);
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -14,9 +17,7 @@ class WelcomeScreen extends StatelessWidget {
           builder: (context, constraints) {
             return SingleChildScrollView(
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight,
-                ),
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 480),
@@ -73,8 +74,18 @@ class WelcomeScreen extends StatelessWidget {
 
                           const SizedBox(height: 34),
 
-                          const Text(
-                            'CARE+ Senior',
+                          // เครื่องหมาย + เป็นสีแดง
+                          const Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(text: 'CARE'),
+                                TextSpan(
+                                  text: '+',
+                                  style: TextStyle(color: _plusRed),
+                                ),
+                                TextSpan(text: ' Senior'),
+                              ],
+                            ),
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 36,
@@ -96,20 +107,7 @@ class WelcomeScreen extends StatelessWidget {
                             ),
                           ),
 
-                          const SizedBox(height: 12),
-
-                          const Text(
-                            'แอปพลิเคชันช่วยดูแลสุขภาพผู้สูงอายุ\n'
-                            'พร้อมเชื่อมต่อการดูแลจากคนในครอบครัว',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 17,
-                              height: 1.7,
-                              color: AppColors.textMuted,
-                            ),
-                          ),
-
-                          const SizedBox(height: 38),
+                          const SizedBox(height: 44),
 
                           // Feature highlights
                           Container(
@@ -120,9 +118,7 @@ class WelcomeScreen extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(22),
-                              border: Border.all(
-                                color: AppColors.border,
-                              ),
+                              border: Border.all(color: AppColors.border),
                             ),
                             child: const Row(
                               children: [
@@ -148,7 +144,7 @@ class WelcomeScreen extends StatelessWidget {
                             ),
                           ),
 
-                          const SizedBox(height: 38),
+                          const SizedBox(height: 32),
 
                           // Start button
                           SizedBox(
@@ -169,11 +165,15 @@ class WelcomeScreen extends StatelessWidget {
                               child: const Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text(
-                                    'เริ่มต้นใช้งาน',
-                                    style: TextStyle(
-                                      fontSize: 21,
-                                      fontWeight: FontWeight.bold,
+                                  // Flexible: ตัวอักษรใหญ่ขึ้นก็ไม่ล้นปุ่ม
+                                  Flexible(
+                                    child: Text(
+                                      'เริ่มต้นใช้งาน',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 21,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                   SizedBox(width: 12),
@@ -185,8 +185,17 @@ class WelcomeScreen extends StatelessWidget {
 
                           const SizedBox(height: 18),
 
-                          const Text(
-                            'CARE+ Senior • ดูแลด้วยความใส่ใจ',
+                          const Text.rich(
+                            TextSpan(
+                              children: [
+                                TextSpan(text: 'CARE'),
+                                TextSpan(
+                                  text: '+',
+                                  style: TextStyle(color: _plusRed),
+                                ),
+                                TextSpan(text: ' Senior • ดูแลด้วยความใส่ใจ'),
+                              ],
+                            ),
                             style: TextStyle(
                               fontSize: 13,
                               color: AppColors.textMuted,
@@ -212,20 +221,13 @@ class _FeatureItem extends StatelessWidget {
   final IconData icon;
   final String label;
 
-  const _FeatureItem({
-    required this.icon,
-    required this.label,
-  });
+  const _FeatureItem({required this.icon, required this.label});
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Icon(
-          icon,
-          size: 30,
-          color: AppColors.primary,
-        ),
+        Icon(icon, size: 30, color: AppColors.primary),
         const SizedBox(height: 8),
         Text(
           label,
