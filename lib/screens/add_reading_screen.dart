@@ -169,6 +169,8 @@ class _NumberField extends StatelessWidget {
         decoration: InputDecoration(
           labelText: label,
           labelStyle: const TextStyle(fontSize: 22),
+          // ไม่ให้ข้อความลอยขึ้นไปค้างบนขอบช่องตอนกำลังกรอก
+          floatingLabelBehavior: FloatingLabelBehavior.never,
           errorStyle: const TextStyle(fontSize: 16),
           filled: true,
           fillColor: Colors.white,

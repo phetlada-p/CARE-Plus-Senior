@@ -85,11 +85,7 @@ class _MedicationScreenState extends State<MedicationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CareAppBar(
-        title: 'ยาของฉัน',
-        showRefresh: true,
-        onRefresh: _loading ? null : _load,
-      ),
+      appBar: const CareAppBar(title: 'ยาของฉัน'),
       body: SafeArea(child: _buildBody()),
     );
   }
@@ -116,6 +112,8 @@ class _MedicationScreenState extends State<MedicationScreen> {
         child: RefreshIndicator(
           onRefresh: _load,
           child: ListView(
+            // ลากลงโหลดใหม่ได้เสมอ แม้เนื้อหาสั้นไม่เต็มจอ
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(24),
             children: [
               Text(

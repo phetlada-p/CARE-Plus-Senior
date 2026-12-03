@@ -287,7 +287,8 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('ความดันของคุณมาลี'), findsOneWidget);
-      expect(find.textContaining('บันทึกแล้ว'), findsOneWidget);
+      // ไม่มีแถบแจ้งเตือนด้านล่างแล้ว
+      expect(find.byType(SnackBar), findsNothing);
       expect(backend.lastPostBody!['systolic_mmhg'], 135);
     });
 
@@ -391,7 +392,9 @@ void main() {
     expect(find.text('เต็มแล้ว'), findsOneWidget);
   });
 
-  testWidgets('ปุ่มกลับและโหลดใหม่ในแถบด้านบนกดได้', (tester) async {
+  testWidgets('แถบด้านบนมีปุ่มกลับ และไม่มีปุ่มโหลดใหม่ (4 หน้าฟีเจอร์)', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({
       'elder_patient_id': '1',
       'elder_patient_name': 'มาลี สายใจ',
@@ -400,24 +403,38 @@ void main() {
     await tapAndSettle(tester, find.text('ยาของฉัน'));
     expect(find.text('แอมโลดิพีน'), findsOneWidget);
 
-    // โหลดใหม่: ยาที่เพิ่งเพิ่มในระบบต้องขึ้นมา
+    // ไม่มีปุ่มโหลดใหม่ที่มุมขวาบนแล้ว
+    expect(find.byTooltip('โหลดใหม่'), findsNothing);
+
+    // กลับ: กลับมาหน้าหลัก
+    await tapAndSettle(tester, find.byTooltip('กลับ'));
+    expect(find.text('สวัสดี คุณมาลี สายใจ'), findsOneWidget);
+  });
+
+  testWidgets('ลากหน้าจอลงเพื่อโหลดใหม่ ได้แม้เนื้อหาสั้น', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'elder_patient_id': '1',
+      'elder_patient_name': 'มาลี สายใจ',
+    });
+    await openElderMode(tester);
+    await tapAndSettle(tester, find.text('ยาของฉัน'));
+    expect(find.text('แอสไพริน'), findsNothing);
+
+    // มียาใหม่เข้าระบบ แล้วลากลงเพื่อโหลดใหม่
     backend.medications['3'] = {
       'id': '3',
       'title': 'ยาใหม่',
       'patient_id': '1',
       'medicine_label': 'แอสไพริน',
     };
-    await tapAndSettle(tester, find.byTooltip('โหลดใหม่'));
-    // การ์ดยาสูงขึ้น ยาตัวใหม่อาจอยู่ด้านล่าง เลื่อนลงไปหา
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 400));
+    await tester.pumpAndSettle();
+
     await tester.scrollUntilVisible(
       find.text('แอสไพริน'),
       200,
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('แอสไพริน'), findsOneWidget);
-
-    // กลับ: กลับมาหน้าหลัก
-    await tapAndSettle(tester, find.byTooltip('กลับ'));
-    expect(find.text('สวัสดี คุณมาลี สายใจ'), findsOneWidget);
   });
 }
