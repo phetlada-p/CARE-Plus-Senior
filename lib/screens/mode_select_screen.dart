@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -26,9 +25,7 @@ class ModeSelectScreen extends StatelessWidget {
           builder: (context, constraints) {
             return SingleChildScrollView(
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight,
-                ),
+                constraints: BoxConstraints(minHeight: constraints.maxHeight),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 520),
@@ -70,6 +67,7 @@ class ModeSelectScreen extends StatelessWidget {
                                 'ตรวจสอบสุขภาพ การใช้ยา และกิจกรรมประจำวัน',
                             color: AppColors.elder,
                             lightColor: AppColors.elderLight,
+                            tall: true, // หน้าตาเหมือนปุ่มผู้ดูแล แต่สูงกว่า
                             onTap: () => _onSelect(context, AppMode.elder),
                           ),
 
@@ -96,11 +94,15 @@ class ModeSelectScreen extends StatelessWidget {
                                 size: 18,
                               ),
                               SizedBox(width: 8),
-                              Text(
-                                'ดูแลด้วยความใส่ใจในทุกวัน',
-                                style: TextStyle(
-                                  fontSize: 15,
-                                  color: AppColors.textMuted,
+                              // Flexible: ตัวอักษรใหญ่ขึ้นก็ไม่ล้นจอ
+                              Flexible(
+                                child: Text(
+                                  'ดูแลด้วยความใส่ใจในทุกวัน',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    color: AppColors.textMuted,
+                                  ),
                                 ),
                               ),
                             ],
@@ -126,6 +128,7 @@ class _ModeCard extends StatelessWidget {
   final Color color;
   final Color lightColor;
   final VoidCallback onTap;
+  final bool tall; // true = สูงกว่าปกติ (หน้าตาเหมือนกัน แค่เพิ่มความสูง)
 
   const _ModeCard({
     required this.icon,
@@ -134,6 +137,7 @@ class _ModeCard extends StatelessWidget {
     required this.color,
     required this.lightColor,
     required this.onTap,
+    this.tall = false,
   });
 
   @override
@@ -145,31 +149,26 @@ class _ModeCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(22),
+          alignment: Alignment.center,
+          constraints: BoxConstraints(minHeight: tall ? 170 : 0),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(
-              color: AppColors.border,
-              width: 1.3,
-            ),
+            border: Border.all(color: AppColors.border, width: 1.3),
           ),
           child: Row(
             children: [
               Container(
-                width: 88,
-                height: 88,
+                width: 56,
+                height: 56,
                 decoration: BoxDecoration(
                   color: lightColor,
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                child: Icon(
-                  icon,
-                  size: 52,
-                  color: color,
-                ),
+                child: Icon(icon, size: 32, color: color),
               ),
 
-              const SizedBox(width: 18),
+              const SizedBox(width: 14),
 
               Expanded(
                 child: Column(
@@ -178,18 +177,19 @@ class _ModeCard extends StatelessWidget {
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: 24,
+                        // ปุ่มสูง (ผู้สูงอายุ): ตัวหนังสือใหญ่ขึ้น 30% (20 → 26, 14 → 18)
+                        fontSize: tall ? 26 : 20,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textDark,
                       ),
                     ),
 
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 4),
 
                     Text(
                       description,
-                      style: const TextStyle(
-                        fontSize: 16,
+                      style: TextStyle(
+                        fontSize: tall ? 18 : 14,
                         height: 1.5,
                         color: AppColors.textMuted,
                       ),
@@ -200,11 +200,7 @@ class _ModeCard extends StatelessWidget {
 
               const SizedBox(width: 8),
 
-              Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: color,
-                size: 20,
-              ),
+              Icon(Icons.arrow_forward_ios_rounded, color: color, size: 16),
             ],
           ),
         ),
