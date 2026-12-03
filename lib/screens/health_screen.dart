@@ -62,26 +62,14 @@ class _HealthScreenState extends State<HealthScreen> {
     );
     if (saved == null || !mounted) return;
     // ใส่ค่าที่เพิ่งบันทึกไว้บนสุดเลย ไม่ต้องโหลดใหม่ทั้งหมด
+    // ไม่แสดงแถบแจ้งเตือนด้านล่าง ผู้ใช้เห็นค่าใหม่ขึ้นในหน้าอยู่แล้ว
     setState(() => _readings = [saved, ..._readings]);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: AppColors.primaryDark,
-        content: Text(
-          'บันทึกแล้ว: ความดัน ${saved.systolic}/${saved.diastolic}',
-          style: const TextStyle(fontSize: 18),
-        ),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CareAppBar(
-        title: 'บันทึกสุขภาพ',
-        showRefresh: true,
-        onRefresh: _loading ? null : _load,
-      ),
+      appBar: const CareAppBar(title: 'บันทึกสุขภาพ'),
       body: SafeArea(child: _buildBody()),
     );
   }
@@ -96,6 +84,8 @@ class _HealthScreenState extends State<HealthScreen> {
         child: RefreshIndicator(
           onRefresh: _load,
           child: ListView(
+            // ลากลงโหลดใหม่ได้เสมอ แม้เนื้อหาสั้นไม่เต็มจอ
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(24),
             children: [
               // หน้านี้ตัวหนังสือใหญ่กว่าปกติ 20% อ่านค่าความดันได้ชัด
@@ -139,7 +129,7 @@ class _HealthScreenState extends State<HealthScreen> {
                 if (_readings.length > 1) ...[
                   const SizedBox(height: 24),
                   Text(
-                    'ครั้งก่อน ๆ',
+                    'ประวัติ',
                     style: Theme.of(context).textTheme.titleLarge
                         ?.copyWith(fontSize: 29),
                   ),

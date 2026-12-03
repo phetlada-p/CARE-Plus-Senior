@@ -133,11 +133,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: CareAppBar(
-        title: 'โหมดผู้ดูแล',
-        showRefresh: true,
-        onRefresh: _loading ? null : _loadSummary,
-      ),
+      appBar: const CareAppBar(title: 'โหมดผู้ดูแล'),
       body: SafeArea(child: _buildBody()),
     );
   }
@@ -164,6 +160,8 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
         child: RefreshIndicator(
           onRefresh: _loadSummary,
           child: ListView(
+            // ลากลงโหลดใหม่ได้เสมอ (ไม่มีปุ่มโหลดใหม่ที่แถบด้านบนแล้ว)
+            physics: const AlwaysScrollableScrollPhysics(),
             key: PageStorageKey('caregiver-summary-${elder.id}'),
             padding: const EdgeInsets.all(20),
             children: [
@@ -252,7 +250,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                     borderRadius: BorderRadius.circular(16),
                   ),
                   textStyle: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 19,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -267,223 +265,126 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
   }
 
   Widget _buildHeader(Patient elder, DateTime now) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(17),
-              ),
-              child: const Icon(
-                Icons.health_and_safety_rounded,
-                color: AppColors.primary,
-                size: 30,
-              ),
-            ),
-            const SizedBox(width: 13),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'CARE+ SENIOR',
-                    style: TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    'ระบบดูแลสุขภาพผู้สูงอายุ',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 13),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE8F5EE),
-                borderRadius: BorderRadius.circular(30),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.circle, color: Color(0xFF36A879), size: 9),
-                  SizedBox(width: 6),
-                  Text(
-                    'ผู้ดูแล',
-                    style: TextStyle(
-                      color: Color(0xFF27845D),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF39799B), Color(0xFF243B53)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
-
-        const SizedBox(height: 22),
-
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(22),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF39799B), Color(0xFF243B53)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'ภาพรวมสุขภาพประจำวัน',
+            style: TextStyle(color: Colors.white70, fontSize: 17),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(height: 10),
+          Text(
+            'คุณ${elder.fullName}',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 30,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
             children: [
-              const Text(
-                'ภาพรวมสุขภาพประจำวัน',
-                style: TextStyle(color: Colors.white70, fontSize: 14),
+              const Icon(
+                Icons.calendar_today_rounded,
+                color: Colors.white70,
+                size: 16,
               ),
-              const SizedBox(height: 10),
-              Text(
-                'คุณ${elder.fullName}',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  thaiDate(now),
+                  style: const TextStyle(color: Colors.white70, fontSize: 17),
                 ),
               ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.calendar_today_rounded,
-                    color: Colors.white70,
-                    size: 16,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      thaiDate(now),
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 14,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              if (elder.community != null && elder.community!.isNotEmpty) ...[
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.location_on_outlined,
-                      color: Colors.white70,
-                      size: 16,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        elder.community!,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
             ],
           ),
-        ),
-      ],
+          if (elder.community != null && elder.community!.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                const Icon(
+                  Icons.location_on_outlined,
+                  color: Colors.white70,
+                  size: 16,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    elder.community!,
+                    style: const TextStyle(color: Colors.white70, fontSize: 17),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 
-  // ข้อมูลความดันล่าสุด: แถวเดียวกับยา (ไอคอนซ้าย / ข้อความ 3 บรรทัด / ไอคอนขวา)
+  // ข้อมูลความดันล่าสุด: ไม่มีไอคอนหน้าตัวเลข เรียงข้อความ 3 บรรทัด
   Widget _buildReading() {
     final reading = _latestReading!;
 
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
         color: const Color(0xFFF7FAFC),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.danger.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            // ไอคอนหัวใจอยู่ด้านหน้า (ย้ายมาจากด้านขวา)
-            child: const Icon(
-              Icons.favorite_rounded,
-              color: AppColors.danger,
-              size: 23,
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          // ตัวเลขความดันสีแดง หน่วยสีปกติ
+          Text.rich(
+            TextSpan(
               children: [
-                // ตัวเลขความดันสีแดง หน่วยสีปกติ
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: '${reading.systolic}/${reading.diastolic}',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.danger,
-                        ),
-                      ),
-                      const TextSpan(
-                        text: ' mmHg',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textDark,
-                        ),
-                      ),
-                    ],
+                TextSpan(
+                  text: '${reading.systolic}/${reading.diastolic}',
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.danger,
                   ),
                 ),
-                if (reading.pulse != null) ...[
-                  const SizedBox(height: 4),
-                  Text(
-                    'ชีพจร ${reading.pulse} ครั้ง/นาที',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textDark,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 4),
-                Text(
-                  'บันทึกเมื่อ ${thaiShortDate(reading.recordedAt)} ${thaiTime(reading.recordedAt)}',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textMuted,
+                const TextSpan(
+                  text: ' mmHg',
+                  style: TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.textDark,
                   ),
                 ),
               ],
             ),
+          ),
+          if (reading.pulse != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              'ชีพจร ${reading.pulse} ครั้ง/นาที',
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textDark,
+              ),
+            ),
+          ],
+          const SizedBox(height: 4),
+          Text(
+            'บันทึกเมื่อ ${thaiShortDate(reading.recordedAt)} ${thaiTime(reading.recordedAt)}',
+            style: const TextStyle(fontSize: 16, color: AppColors.textMuted),
           ),
         ],
       ),
@@ -503,7 +404,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
           Text(
             appointment.title,
             style: const TextStyle(
-              fontSize: 19,
+              fontSize: 23,
               fontWeight: FontWeight.bold,
               color: AppColors.textDark,
             ),
@@ -586,7 +487,7 @@ class _Section extends StatelessWidget {
                     Text(
                       title,
                       style: const TextStyle(
-                        fontSize: 17,
+                        fontSize: 20,
                         fontWeight: FontWeight.bold,
                         color: AppColors.textDark,
                       ),
@@ -595,7 +496,7 @@ class _Section extends StatelessWidget {
                     Text(
                       subtitle,
                       style: const TextStyle(
-                        fontSize: 12,
+                        fontSize: 14,
                         color: AppColors.textMuted,
                       ),
                     ),
@@ -637,16 +538,6 @@ class _MedRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: statusColor.withValues(alpha: 0.10),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(Icons.medication_rounded, color: statusColor),
-          ),
-          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -654,7 +545,7 @@ class _MedRow extends StatelessWidget {
                 Text(
                   med.label,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 19,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textDark,
                   ),
@@ -663,7 +554,7 @@ class _MedRow extends StatelessWidget {
                 Text(
                   status,
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: 16,
                     color: statusColor,
                     fontWeight: FontWeight.w600,
                   ),
@@ -690,33 +581,30 @@ class _ActivityRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       margin: const EdgeInsets.only(bottom: 9),
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
         color: const Color(0xFFFFF8EA),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: Row(
+      // ไม่มีไอคอนหน้าชื่อ: ชื่อกิจกรรมบรรทัดบน วันที่บรรทัดล่าง ชิดซ้าย
+      // เหมือนแถวยาและความดัน
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
-            Icons.directions_walk_rounded,
-            color: AppColors.activity,
-            size: 24,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              activity.name,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textDark,
-              ),
+          Text(
+            activity.name,
+            style: const TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textDark,
             ),
           ),
+          const SizedBox(height: 4),
           Text(
             thaiShortDate(activity.startsAt),
-            style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+            style: const TextStyle(fontSize: 16, color: AppColors.textMuted),
           ),
         ],
       ),
@@ -742,7 +630,7 @@ class _IconLine extends StatelessWidget {
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(fontSize: 15, color: AppColors.textDark),
+              style: const TextStyle(fontSize: 18, color: AppColors.textDark),
             ),
           ),
         ],
@@ -772,7 +660,7 @@ class _EmptyContent extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             text,
-            style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+            style: const TextStyle(fontSize: 17, color: AppColors.textMuted),
           ),
         ],
       ),

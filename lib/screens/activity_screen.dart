@@ -171,11 +171,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: CareAppBar(
-        title: 'กิจกรรม',
-        showRefresh: true,
-        onRefresh: _loading ? null : _load,
-      ),
+      appBar: const CareAppBar(title: 'กิจกรรม'),
       body: SafeArea(child: _buildBody()),
     );
   }
@@ -198,6 +194,8 @@ class _ActivityScreenState extends State<ActivityScreen> {
         child: RefreshIndicator(
           onRefresh: _load,
           child: ListView(
+            // ลากลงโหลดใหม่ได้เสมอ แม้เนื้อหาสั้นไม่เต็มจอ
+            physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(24),
             children: [
               // หน้านี้ตัวหนังสือใหญ่กว่าปกติ 20%
