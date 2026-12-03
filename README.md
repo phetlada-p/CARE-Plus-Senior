@@ -77,6 +77,46 @@ flutter devices
 flutter run -d <device-id>
 ```
 
+### รันบน Android จาก repo นี้ (ทำครั้งเดียว)
+
+repo นี้ **ไม่ได้เก็บโฟลเดอร์ `android/`** ไว้ (เป็นไฟล์ที่ Flutter สร้างให้) ถ้าจะรันหรือ build บน Android ให้สร้างก่อน 1 ครั้ง ที่โฟลเดอร์โปรเจกต์:
+
+```bash
+flutter create . --platforms=android
+```
+
+คำสั่งนี้จะไม่ทับโค้ดใน `lib/` และ `pubspec.yaml` จากนั้นรัน `flutter run -d <device-id>` ได้ตามปกติ
+
+ถ้าจะ **build ไฟล์ APK แบบ release** ต้องทำเพิ่ม 2 อย่าง ในไฟล์ `android/app/src/main/AndroidManifest.xml`:
+
+1. เพิ่มสิทธิ์ใช้อินเทอร์เน็ต (ถ้าไม่ใส่ APK จะเรียก BU API ไม่ได้) ไว้เหนือแท็ก `<application`
+
+   ```xml
+   <uses-permission android:name="android.permission.INTERNET"/>
+   ```
+
+2. เปลี่ยนชื่อแอปที่แสดงบนมือถือ (ไม่บังคับ): ในแท็ก `<application` แก้ `android:label="final_project"` เป็น `android:label="CARE+"`
+
+จากนั้นสั่ง build:
+
+```bash
+flutter build apk --release
+```
+
+ไฟล์ APK จะอยู่ที่ `build/app/outputs/flutter-apk/app-release.apk` (การรันด้วย `flutter run` ไม่ต้องใส่สิทธิ์ข้อ 1 เพราะโหมด debug มีให้อยู่แล้ว)
+
+### ติดตั้ง APK บนมือถือ Android
+
+สำหรับคนที่ได้ไฟล์ `app-release.apk` ไปแล้ว ไม่ต้องติดตั้ง Flutter:
+
+1. ส่งไฟล์ `app-release.apk` เข้ามือถือ (สาย USB, LINE หรือ Google Drive)
+2. เปิดไฟล์บนมือถือ ถ้าเครื่องถาม ให้กด **อนุญาตการติดตั้งจากแหล่งนี้** (หรือ "ติดตั้งแอปที่ไม่รู้จัก") แล้วกด **ติดตั้ง**
+3. ถ้ามีหน้าต่าง Play Protect เตือน ให้เลือก **ติดตั้งต่อ** เพราะไฟล์นี้เซ็นด้วยคีย์ทดสอบ ไม่ได้มาจาก Play Store
+4. เปิดแอปชื่อ **CARE+** ต้องเชื่อมต่ออินเทอร์เน็ตด้วย เพราะแอปดึงข้อมูลจาก BU API (ใช้ Team ID `team-2569-0009` ตามที่ฝังไว้ในแอป)
+5. ครั้งแรกให้เข้า **โหมดผู้ดูแล** เพื่อเลือกผู้สูงอายุของเครื่องนี้ก่อน (ดู "ลำดับการใช้งานครั้งแรก" ด้านล่าง)
+
+ถ้าติดตั้งบน Android Emulator ให้ลากไฟล์ `app-release.apk` ไปวางบนหน้าต่าง Emulator หรือสั่ง `adb install app-release.apk`
+
 ### ลำดับการใช้งานครั้งแรก
 
 1. หน้าแรกกด **เริ่มต้นใช้งาน**
