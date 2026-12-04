@@ -192,6 +192,62 @@ void main() {
     expect(find.text('คุณมาลี สายใจ'), findsOneWidget);
   });
 
+  testWidgets(
+    'หน้าสรุป: ยาโหลดไม่ได้ → แจ้งเฉพาะการ์ดยา ส่วนอื่นแสดงปกติ และลองใหม่เฉพาะส่วนนั้นได้',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'elder_patient_id': '1',
+        'elder_patient_name': 'มาลี สายใจ',
+      });
+      backend.failingResources = {'medications'};
+      await openModeSelect(tester);
+      tester.view.physicalSize = const Size(
+        1080,
+        6000,
+      ); // จอสูง เห็นครบทุกการ์ด
+      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.text('ผู้ดูแล'));
+
+      // ไม่ใช่หน้าแจ้งข้อผิดพลาดทั้งหน้า
+      expect(find.text('โหลดข้อมูลไม่สำเร็จ'), findsNothing);
+      expect(find.text('คุณมาลี สายใจ'), findsOneWidget);
+      // แจ้งเฉพาะการ์ดยา (1 จุด)
+      expect(find.text('โหลดข้อมูลส่วนนี้ไม่สำเร็จ'), findsOneWidget);
+      expect(find.textContaining('แอมโลดิพีน'), findsNothing);
+      // ส่วนที่โหลดได้ยังแสดงตามปกติ
+      expect(find.text('124/78 mmHg'), findsOneWidget);
+
+      backend.failingResources = {};
+      await tapAndSettle(tester, find.text('ลองใหม่'));
+      expect(find.text('โหลดข้อมูลส่วนนี้ไม่สำเร็จ'), findsNothing);
+      expect(find.textContaining('แอมโลดิพีน'), findsOneWidget);
+      expect(find.text('124/78 mmHg'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'หน้าสรุป: ยาและความดันโหลดไม่ได้ → แจ้งแค่ 2 การ์ด ส่วนอื่นยังอยู่',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'elder_patient_id': '1',
+        'elder_patient_name': 'มาลี สายใจ',
+      });
+      backend.failingResources = {'medications', 'readings'};
+      await openModeSelect(tester);
+      tester.view.physicalSize = const Size(
+        1080,
+        6000,
+      ); // จอสูง เห็นครบทุกการ์ด
+      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.text('ผู้ดูแล'));
+
+      expect(find.text('โหลดข้อมูลไม่สำเร็จ'), findsNothing);
+      expect(find.text('โหลดข้อมูลส่วนนี้ไม่สำเร็จ'), findsNWidgets(2));
+      expect(find.text('คุณมาลี สายใจ'), findsOneWidget);
+      expect(find.text('ลองใหม่'), findsNWidgets(2));
+    },
+  );
+
   testWidgets('API ขัดข้อง → แจ้งและกดลองใหม่ได้', (tester) async {
     SharedPreferences.setMockInitialValues({
       'elder_patient_id': '1',
