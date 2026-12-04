@@ -9,6 +9,8 @@ import 'package:http/testing.dart';
 class FakeBackend {
   // success | server_error | invalid_json | wrong_type | empty | ignore_write
   String scenario = 'success';
+  // ชื่อชุดข้อมูลที่ให้ตอบ 500 เฉพาะชุด เช่น {'medications'} (ชุดอื่นตอบปกติ)
+  Set<String> failingResources = {};
   String? lastTeamId;
   Map<String, dynamic>? lastPatchBody;
   Map<String, dynamic>? lastPostBody;
@@ -173,6 +175,14 @@ class FakeBackend {
     final parts = req.url.pathSegments; // [api, v1, elderly, medications, 1]
     final resource = parts.length > 3 ? parts[3] : '';
     final id = parts.length > 4 ? parts[4] : null;
+
+    // ชุดข้อมูลที่สั่งให้ล้มเหลวเฉพาะชุด (ชุดอื่นยังตอบปกติ)
+    if (failingResources.contains(resource)) {
+      return _json({
+        'error': {'code': 'SERVER_ERROR', 'message': 'boom'},
+      }, status: 500);
+    }
+
     final store = switch (resource) {
       'readings' => readings,
       'appointments' => appointments,

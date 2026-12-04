@@ -5,6 +5,7 @@ import '../models/appointment.dart';
 import '../models/medication.dart';
 import '../models/patient.dart';
 import '../models/reading.dart';
+import '../services/api_client.dart';
 import '../services/elder_api.dart';
 import '../services/local_store.dart';
 import '../theme/app_theme.dart';
@@ -31,13 +32,17 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
   bool _checkingElder = true;
   Patient? _elder;
 
+  // _loading = กำลังโหลดทั้งหน้า (ครั้งแรก / ลากลงโหลดใหม่)
+  // _error = ใช้เฉพาะตอนที่ "ทุกส่วน" โหลดไม่สำเร็จ (ไม่มีอะไรให้แสดงเลย)
   bool _loading = true;
   Object? _error;
 
-  List<Medication> _meds = [];
-  Reading? _latestReading;
-  List<Appointment> _appointments = [];
-  List<Activity> _joinedActivities = [];
+  // ข้อมูลแต่ละส่วนโหลดแยกกัน: ส่วนไหนล้มเหลวก็แจ้งแค่ในการ์ดของส่วนนั้น
+  // ส่วนที่โหลดได้แสดงตามปกติ
+  _Part<List<Medication>> _meds = _Part.loading();
+  _Part<Reading?> _reading = _Part.loading();
+  _Part<List<Appointment>> _appointments = _Part.loading();
+  _Part<List<Activity>> _activities = _Part.loading(); // เฉพาะที่สมัครไว้
 
   @override
   void initState() {
@@ -61,47 +66,74 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
   }
 
   Future<void> _loadSummary() async {
-    final elder = _elder!;
-
     setState(() {
       _loading = true;
       _error = null;
     });
 
+    // โหลด 4 ส่วนพร้อมกัน แต่ละส่วนจับ error ของตัวเอง ไม่ลากส่วนอื่นล้มไปด้วย
+    final (meds, reading, appointments, activities) = await (
+      _fetchMeds(),
+      _fetchReading(),
+      _fetchAppointments(),
+      _fetchActivities(),
+    ).wait;
+
+    if (!mounted) return;
+
+    setState(() {
+      _meds = meds;
+      _reading = reading;
+      _appointments = appointments;
+      _activities = activities;
+      _loading = false;
+
+      // ล้มเหลวทุกส่วน = ไม่มีอะไรให้แสดง ใช้หน้าแจ้งข้อผิดพลาดทั้งหน้า
+      // (เช่น ไม่มีอินเทอร์เน็ต) ถ้ามีอย่างน้อย 1 ส่วนที่ได้ ก็แสดงหน้าตามปกติ
+      if (meds.error != null &&
+          reading.error != null &&
+          appointments.error != null &&
+          activities.error != null) {
+        _error = meds.error;
+      }
+    });
+  }
+
+  Future<_Part<T>> _fetch<T>(Future<T> Function() run) async {
     try {
-      final results = await Future.wait<Object>([
-        widget.api.fetchMedications(elder.id),
-        widget.api.fetchReadings(elder.id),
-        widget.api.fetchAppointments(elder.id),
-        widget.api.fetchActivities(community: elder.community),
-        widget.store.loadJoinedActivities(elder.id),
-      ]);
-
-      final readings = results[1] as List<Reading>;
-      final activities = results[3] as List<Activity>;
-      final joinedIds = results[4] as Set<String>;
-
-      if (!mounted) return;
-
-      setState(() {
-        _meds = results[0] as List<Medication>;
-        _latestReading = readings.isEmpty ? null : readings.first;
-        _appointments = results[2] as List<Appointment>;
-
-        _joinedActivities = activities
-            .where((a) => joinedIds.contains(a.id))
-            .toList();
-
-        _loading = false;
-      });
+      return _Part.ok(await run());
     } catch (e) {
-      if (!mounted) return;
-
-      setState(() {
-        _error = e;
-        _loading = false;
-      });
+      return _Part.failed(e);
     }
+  }
+
+  Future<_Part<List<Medication>>> _fetchMeds() =>
+      _fetch(() => widget.api.fetchMedications(_elder!.id));
+
+  Future<_Part<Reading?>> _fetchReading() => _fetch<Reading?>(() async {
+    final readings = await widget.api.fetchReadings(_elder!.id);
+    return readings.isEmpty ? null : readings.first;
+  });
+
+  Future<_Part<List<Appointment>>> _fetchAppointments() =>
+      _fetch(() => widget.api.fetchAppointments(_elder!.id));
+
+  Future<_Part<List<Activity>>> _fetchActivities() => _fetch(() async {
+    final elder = _elder!;
+    final all = await widget.api.fetchActivities(community: elder.community);
+    final joinedIds = await widget.store.loadJoinedActivities(elder.id);
+    return all.where((a) => joinedIds.contains(a.id)).toList();
+  });
+
+  // กด "ลองใหม่" ในการ์ดที่ล้มเหลว: โหลดใหม่เฉพาะส่วนนั้น ส่วนอื่นไม่ถูกแตะ
+  Future<void> _reloadPart<T>(
+    Future<_Part<T>> Function() fetch,
+    void Function(_Part<T>) assign,
+  ) async {
+    setState(() => assign(_Part<T>.loading()));
+    final result = await fetch();
+    if (!mounted) return;
+    setState(() => assign(result));
   }
 
   Future<void> _changeElder() async {
@@ -150,10 +182,6 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
     final elder = _elder!;
     final now = DateTime.now();
 
-    final nextAppointment = _appointments
-        .where((a) => a.daysFrom(now) >= 0)
-        .firstOrNull;
-
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 760),
@@ -174,14 +202,18 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                 title: 'การรับประทานยาวันนี้',
                 subtitle: 'Medication',
                 color: AppColors.medication,
-                children: _meds.isEmpty
-                    ? [
-                        const _EmptyContent(
-                          text: 'ไม่มีรายการยา',
-                          icon: Icons.medication_outlined,
-                        ),
-                      ]
-                    : [for (final med in _meds) _MedRow(med: med, now: now)],
+                children: _partChildren(
+                  _meds,
+                  onRetry: () => _reloadPart(_fetchMeds, (p) => _meds = p),
+                  build: (meds) => meds.isEmpty
+                      ? [
+                          const _EmptyContent(
+                            text: 'ไม่มีรายการยา',
+                            icon: Icons.medication_outlined,
+                          ),
+                        ]
+                      : [for (final med in meds) _MedRow(med: med, now: now)],
+                ),
               ),
 
               _Section(
@@ -189,15 +221,20 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                 title: 'ข้อมูลสุขภาพล่าสุด',
                 subtitle: 'Health Record',
                 color: AppColors.health,
-                children: [
-                  if (_latestReading == null)
-                    const _EmptyContent(
-                      text: 'ยังไม่มีบันทึกข้อมูลสุขภาพ',
-                      icon: Icons.favorite_border_rounded,
-                    )
-                  else
-                    _buildReading(),
-                ],
+                children: _partChildren(
+                  _reading,
+                  onRetry: () =>
+                      _reloadPart(_fetchReading, (p) => _reading = p),
+                  build: (reading) => [
+                    if (reading == null)
+                      const _EmptyContent(
+                        text: 'ยังไม่มีบันทึกข้อมูลสุขภาพ',
+                        icon: Icons.favorite_border_rounded,
+                      )
+                    else
+                      _buildReading(reading),
+                  ],
+                ),
               ),
 
               _Section(
@@ -205,15 +242,25 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                 title: 'นัดพบแพทย์ครั้งถัดไป',
                 subtitle: 'Appointment',
                 color: AppColors.appointment,
-                children: [
-                  if (nextAppointment == null)
-                    const _EmptyContent(
-                      text: 'ไม่มีนัดหมายในขณะนี้',
-                      icon: Icons.event_busy_rounded,
-                    )
-                  else
-                    _buildAppointment(nextAppointment),
-                ],
+                children: _partChildren(
+                  _appointments,
+                  onRetry: () =>
+                      _reloadPart(_fetchAppointments, (p) => _appointments = p),
+                  build: (appointments) {
+                    final next = appointments
+                        .where((a) => a.daysFrom(now) >= 0)
+                        .firstOrNull;
+                    return [
+                      if (next == null)
+                        const _EmptyContent(
+                          text: 'ไม่มีนัดหมายในขณะนี้',
+                          icon: Icons.event_busy_rounded,
+                        )
+                      else
+                        _buildAppointment(next),
+                    ];
+                  },
+                ),
               ),
 
               _Section(
@@ -221,17 +268,22 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
                 title: 'กิจกรรมที่สมัครไว้',
                 subtitle: 'Activities',
                 color: AppColors.activity,
-                children: _joinedActivities.isEmpty
-                    ? [
-                        const _EmptyContent(
-                          text: 'ยังไม่ได้สมัครกิจกรรม',
-                          icon: Icons.directions_walk_rounded,
-                        ),
-                      ]
-                    : [
-                        for (final activity in _joinedActivities)
-                          _ActivityRow(activity: activity),
-                      ],
+                children: _partChildren(
+                  _activities,
+                  onRetry: () =>
+                      _reloadPart(_fetchActivities, (p) => _activities = p),
+                  build: (joined) => joined.isEmpty
+                      ? [
+                          const _EmptyContent(
+                            text: 'ยังไม่ได้สมัครกิจกรรม',
+                            icon: Icons.directions_walk_rounded,
+                          ),
+                        ]
+                      : [
+                          for (final activity in joined)
+                            _ActivityRow(activity: activity),
+                        ],
+                ),
               ),
 
               const SizedBox(height: 8),
@@ -262,6 +314,20 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
         ),
       ),
     );
+  }
+
+  // เนื้อหาในการ์ดของแต่ละส่วน: กำลังโหลด / โหลดไม่สำเร็จ (พร้อมปุ่มลองใหม่ของส่วนนั้น)
+  // / หรือข้อมูลปกติ
+  List<Widget> _partChildren<T>(
+    _Part<T> part, {
+    required VoidCallback onRetry,
+    required List<Widget> Function(T value) build,
+  }) {
+    if (part.isLoading) return const [_SectionLoading()];
+    if (part.error != null) {
+      return [_SectionError(error: part.error!, onRetry: onRetry)];
+    }
+    return build(part.value as T);
   }
 
   Widget _buildHeader(Patient elder, DateTime now) {
@@ -334,9 +400,7 @@ class _CaregiverHomeScreenState extends State<CaregiverHomeScreen> {
   }
 
   // ข้อมูลความดันล่าสุด: ไม่มีไอคอนหน้าตัวเลข เรียงข้อความ 3 บรรทัด
-  Widget _buildReading() {
-    final reading = _latestReading!;
-
+  Widget _buildReading(Reading reading) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(13),
@@ -631,6 +695,102 @@ class _IconLine extends StatelessWidget {
             child: Text(
               text,
               style: const TextStyle(fontSize: 18, color: AppColors.textDark),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ผลโหลดของข้อมูล 1 ส่วน: กำลังโหลด / ได้ค่า / ล้มเหลว
+class _Part<T> {
+  final T? value;
+  final Object? error;
+  final bool isLoading;
+
+  const _Part.loading() : value = null, error = null, isLoading = true;
+  const _Part.ok(T this.value) : error = null, isLoading = false;
+  const _Part.failed(Object this.error) : value = null, isLoading = false;
+}
+
+class _SectionLoading extends StatelessWidget {
+  const _SectionLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 28),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7FAFC),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: const Center(
+        child: SizedBox(
+          width: 28,
+          height: 28,
+          child: CircularProgressIndicator(strokeWidth: 3),
+        ),
+      ),
+    );
+  }
+}
+
+// แจ้งเฉพาะการ์ดที่โหลดไม่สำเร็จ พร้อมปุ่มลองใหม่ของการ์ดนั้น
+class _SectionError extends StatelessWidget {
+  final Object error;
+  final VoidCallback onRetry;
+
+  const _SectionError({required this.error, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final detail = error is ApiException
+        ? (error as ApiException).message
+        : 'เกิดข้อผิดพลาด กรุณาลองใหม่';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
+      decoration: BoxDecoration(
+        color: AppColors.danger.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.cloud_off_rounded,
+            color: AppColors.danger,
+            size: 30,
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'โหลดข้อมูลส่วนนี้ไม่สำเร็จ',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+              color: AppColors.textDark,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            detail,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 16, color: AppColors.textMuted),
+          ),
+          const SizedBox(height: 6),
+          TextButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text('ลองใหม่'),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 48),
+              textStyle: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],
